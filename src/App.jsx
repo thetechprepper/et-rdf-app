@@ -202,9 +202,8 @@ function App() {
               }}
             >
               <ZoomControl />
-              <Marker anchor={myPosition}>
-	  {/*<div className="my-position-marker" />*/}
-              </Marker>
+	      <Marker anchor={myPosition} />
+
               <GeoJson
                 data={{ type: 'FeatureCollection', features }}
                 styleCallback={(feature) => ({
