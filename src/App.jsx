@@ -74,19 +74,34 @@ function App() {
 
   const handleBearingSubmit = ({ lat, lon, bearing }) => {
     const start = { latitude: lat, longitude: lon };
-    const end = computeDestinationPoint(start, 50 * 1609.34, bearing);
-    const newFeature = {
+    const forward = computeDestinationPoint(start, 50 * 1609.34, bearing);
+    const reverse = computeDestinationPoint(start, 50 * 1609.34, (bearing + 180) % 360);
+
+    const forwardFeature = {
       type: 'Feature',
       geometry: {
         type: 'LineString',
         coordinates: [
           [lon, lat],
-          [end.longitude, end.latitude]
+          [forward.longitude, forward.latitude]
         ]
       },
-      properties: { bearing }
+      properties: { bearing, direction: 'forward' }
     };
-    setFeatures(prev => [...prev, newFeature]);
+
+    const reverseFeature = {
+      type: 'Feature',
+      geometry: {
+        type: 'LineString',
+        coordinates: [
+          [lon, lat],
+          [reverse.longitude, reverse.latitude]
+        ]
+      },
+      properties: { bearing: (bearing + 180) % 360, direction: 'reverse' }
+    };
+
+    setFeatures(prev => [...prev, forwardFeature, reverseFeature]);
   };
 
   const BearingInputForm = ({ onSubmit }) => {
@@ -99,13 +114,12 @@ function App() {
         <NumberField label="Latitude" value={lat} onChange={setLat} />
         <NumberField label="Longitude" value={lon} onChange={setLon} />
         <NumberField label="Bearing (°)" value={bearing} onChange={setBearing} />
-
-        <ActionButton onPress={() => {
-          console.debug('Submitting bearing input:', { lat, lon, bearing });
-          onSubmit({ lat, lon, bearing });
-        }}>
-	    <Text>Plot Bearing</Text>
-	</ActionButton>
+          <ActionButton onPress={() => {
+            console.debug('Submitting bearing input:', { lat, lon, bearing });
+            onSubmit({ lat, lon, bearing });
+          }}>
+          <Text>Plot Line</Text>
+        </ActionButton>
       </Flex>
     );
   };
