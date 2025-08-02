@@ -26,6 +26,9 @@ function App() {
   const [sidebarOpen, setSidebarOpen] = useState(true);
   const [features, setFeatures] = useState([]);
 
+  const [formLat, setFormLat] = useState(33.0);
+  const [formLon, setFormLon] = useState(-112.0);
+
   useEffect(() => {
     const fetchDefaultGrid = async () => {
       try {
@@ -35,6 +38,8 @@ function App() {
         if (data.lat && data.lon) {
           setMyPosition([data.lat, data.lon]);
           setCenter([data.lat, data.lon]);
+          setFormLat(data.lat);
+          setFormLon(data.lon);
         }
       } catch (err) {
         console.warn('Could not load default location from GPS or user config:', err);
@@ -104,9 +109,7 @@ function App() {
     setFeatures(prev => [...prev, forwardFeature, reverseFeature]);
   };
 
-  const BearingInputForm = ({ onSubmit }) => {
-    const [lat, setLat] = useState(33.0);
-    const [lon, setLon] = useState(-112.0);
+  const BearingInputForm = ({ lat, lon, setLat, setLon, onSubmit }) => {
     const [bearing, setBearing] = useState(90);
 
     return (
@@ -114,10 +117,10 @@ function App() {
         <NumberField label="Latitude" value={lat} onChange={setLat} />
         <NumberField label="Longitude" value={lon} onChange={setLon} />
         <NumberField label="Bearing (°)" value={bearing} onChange={setBearing} />
-          <ActionButton onPress={() => {
-            console.debug('Submitting bearing input:', { lat, lon, bearing });
-            onSubmit({ lat, lon, bearing });
-          }}>
+        <ActionButton onPress={() => {
+          console.debug('Submitting bearing input:', { lat, lon, bearing });
+          onSubmit({ lat, lon, bearing });
+        }}>
           <Text>Plot Line</Text>
         </ActionButton>
       </Flex>
@@ -145,6 +148,8 @@ function App() {
                         if (data.lat && data.lon) {
                           setMyPosition([data.lat, data.lon]);
                           setCenter([data.lat, data.lon]);
+                          setFormLat(data.lat);
+                          setFormLon(data.lon);
                         }
                       } catch (err) {
                         console.warn('Could not fetch current position:', err);
@@ -154,7 +159,13 @@ function App() {
                     <Crosshairs /><Text>My Position</Text>
                   </ActionButton>
                 </Flex>
-                <BearingInputForm onSubmit={handleBearingSubmit} />
+                <BearingInputForm
+                  lat={formLat}
+                  lon={formLon}
+                  setLat={setFormLat}
+                  setLon={setFormLon}
+                  onSubmit={handleBearingSubmit}
+                />
               </Flex>
             </View>
           )}
@@ -189,7 +200,11 @@ function App() {
               </Marker>
               <GeoJson
                 data={{ type: 'FeatureCollection', features }}
-                styleCallback={() => ({ stroke: 'red', strokeWidth: 2, fillOpacity: 0 })}
+                styleCallback={(feature) => ({
+                  stroke: feature.properties.direction === 'forward' ? 'green' : 'red',
+                  strokeWidth: 2,
+                  fillOpacity: 0
+                })}
               />
             </Map>
           </View>
