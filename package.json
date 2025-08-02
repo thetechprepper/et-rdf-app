@@ -3,7 +3,7 @@
   "description": "A front-end triangulating radio signals",
   "private": true,
   "version": "1.0.0",
-    "author": {
+  "author": {
     "name": "Gaston Gonzalez",
     "email": "info@thetechprepper.com"
   },
@@ -42,6 +42,7 @@
   "dependencies": {
     "@adobe/react-spectrum": "^3.42.2",
     "@spectrum-icons/workflow": "^4.2.22",
+    "geolib": "^3.3.4",
     "pigeon-maps": "^0.22.1",
     "react": "^19.1.0",
     "react-dom": "^19.1.0"
