@@ -166,6 +166,13 @@ function App() {
                   setLon={setFormLon}
                   onSubmit={handleBearingSubmit}
                 />
+
+                <ActionButton
+                  variant="negative"
+                  onPress={() => setFeatures([])}
+                >
+                  <Text>Clear Lines</Text>
+                </ActionButton>
               </Flex>
             </View>
           )}
@@ -196,7 +203,7 @@ function App() {
             >
               <ZoomControl />
               <Marker anchor={myPosition}>
-                <div className="my-position-marker" />
+	  {/*<div className="my-position-marker" />*/}
               </Marker>
               <GeoJson
                 data={{ type: 'FeatureCollection', features }}
